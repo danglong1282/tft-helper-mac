@@ -3,7 +3,7 @@ import { useComps, usePinned, useLS } from './data/store';
 import { useLookup } from './data/context';
 import { CompView } from './components/CompView';
 import { RecipePicker } from './pages/Items';
-import { isTauri, setAlwaysOnTop } from './platform';
+import { isTauri, openWebWindow, setAlwaysOnTop, WEB_LINKS } from './platform';
 
 export function Mini() {
   const lk = useLookup();
@@ -30,6 +30,9 @@ export function Mini() {
               </option>
             ))}
         </select>
+        <button className="small" onClick={() => openWebWindow(WEB_LINKS[0].url, WEB_LINKS[0].label)} title="Mở TFT Academy">
+          🌐
+        </button>
         {isTauri && (
           <button className={onTop ? 'on small' : 'small'} onClick={() => setOnTop(!onTop)} title="Luôn nổi trên các cửa sổ khác">
             📌

@@ -12,6 +12,20 @@ export function CompView({ comp, compact, showBoard }: { comp: Comp; compact?: b
   return (
     <div className={`comp-view ${compact ? 'compact' : ''}`}>
       {otherSet && <p className="warn small">Đội hình này tạo cho {comp.setMutator}, khác set đang xem.</p>}
+      {comp.stats && (
+        <div className="stat-row small">
+          <span>
+            Hạng TB <b>{comp.stats.avgPlace.toFixed(2)}</b>
+          </span>
+          <span>
+            Top 4 <b>{comp.stats.top4}%</b>
+          </span>
+          <span>
+            Top 1 <b>{comp.stats.win}%</b>
+          </span>
+          <span className="muted">{comp.stats.games} lần chơi</span>
+        </div>
+      )}
       <div className="trait-row wrap">{traits.map((t) => <TraitChip key={t.trait.id} at={t} />)}</div>
       <div className="unit-row">
         {units.map((u, i) => {

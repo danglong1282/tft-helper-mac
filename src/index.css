@@ -227,3 +227,20 @@ img { display: block; }
 .mini-body { overflow: auto; flex: 1; }
 .mini-title { display: flex; align-items: center; gap: 6px; font-size: 15px; }
 .mini .note { font-size: 12px; }
+
+/* Meta tự tính */
+.pill.auto { color: var(--accent2); border-color: var(--accent); }
+.stat-row { display: flex; gap: 14px; margin: 4px 0 2px; }
+.stat-row b { color: var(--accent2); }
+.meta-panel { margin-bottom: 16px; }
+.progress { position: relative; height: 22px; background: var(--bg2); border-radius: 6px; overflow: hidden; margin-top: 8px; }
+.progress .bar { position: absolute; inset: 0 auto 0 0; background: rgba(217,165,74,.35); transition: width .3s; }
+.progress span { position: relative; padding: 0 8px; line-height: 22px; }
+.riot-form label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 8px 0; }
+.riot-form input, .riot-form select { min-width: 280px; }
+.side-links { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+button.link { background: transparent; border-color: transparent; text-align: left; color: var(--muted); padding: 3px 8px; }
+button.link:hover { color: var(--accent2); }
+.champ.cost-7 { border-color: #ff6b9a; }
+.hex.filled.cost-7 { background: #ff6b9a; }
+.cost-label.cost-7 { color: #ff6b9a; }

@@ -32,9 +32,16 @@ export function ChampionDetail({ c }: { c: Champion }) {
           </div>
         </div>
       </div>
-      <h3>{c.ability.name}</h3>
-      <p className="pre">{renderDesc(c.ability.desc, c.ability.vars)}</p>
-      <h3>Chỉ số (1 sao)</h3>
+      {c.ability.desc ? (
+        <>
+          <h3>{c.ability.name}</h3>
+          <p className="pre">{renderDesc(c.ability.desc, c.ability.vars)}</p>
+        </>
+      ) : (
+        <p className="muted small">Riot chưa công bố mô tả kỹ năng của set này trong dữ liệu công khai.</p>
+      )}
+      {!c.traits.length && <p className="muted small">Tộc hệ sẽ hiện sau khi bấm "Cập nhật meta" ở trang Đội hình.</p>}
+      {Object.keys(c.stats).length > 0 && <h3>Chỉ số (1 sao)</h3>}
       <div className="stats">
         {STAT_LABELS.map(([k, label]) =>
           c.stats[k] != null ? (

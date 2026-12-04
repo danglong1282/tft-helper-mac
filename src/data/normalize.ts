@@ -126,6 +126,8 @@ export function normalize(raw: Raw, opts: { locale: Locale; channel: Channel; mu
   visibleTraits.sort((a, b) => a.name.localeCompare(b.name));
 
   return {
+    source: 'cdragon',
+    version: '',
     locale: opts.locale,
     channel: ch,
     set: chosen,

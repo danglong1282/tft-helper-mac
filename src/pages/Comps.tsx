@@ -6,6 +6,7 @@ import { CompEditor } from './CompEditor';
 import { Empty } from '../components/ui';
 import type { Comp, Tier } from '../types';
 import { openMiniWindow } from '../platform';
+import { MetaPanel } from '../components/MetaPanel';
 
 const TIERS: Tier[] = ['S', 'A', 'B', 'C'];
 
@@ -75,13 +76,16 @@ export function Comps() {
   const [share, setShare] = useState(false);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [onlyThisSet, setOnlyThisSet] = useState(true);
+  const [showAuto, setShowAuto] = useState(true);
 
   if (editing)
     return (
       <CompEditor
         initial={editing}
         onCancel={() => setEditing(null)}
-        onSave={(c) => {
+        onSave={(c0) => {
+          // sửa đội hình tự tính thì lưu thành bản riêng của mày
+          const c = c0.auto ? { ...c0, id: newId(), auto: false, stats: undefined } : c0;
           setComps((list) => (list.some((x) => x.id === c.id) ? list.map((x) => (x.id === c.id ? c : x)) : [c, ...list]));
           setEditing(null);
         }}
@@ -101,7 +105,7 @@ export function Comps() {
     updatedAt: Date.now(),
   });
 
-  const visible = comps.filter((c) => !onlyThisSet || !c.setMutator || c.setMutator === lk.data.set.mutator);
+  const visible = comps.filter((c) => (!onlyThisSet || !c.setMutator || c.setMutator === lk.data.set.mutator) && (showAuto || !c.auto));
 
   return (
     <div>
@@ -113,17 +117,23 @@ export function Comps() {
         <label className="check small">
           <input type="checkbox" checked={onlyThisSet} onChange={(e) => setOnlyThisSet(e.target.checked)} /> Chỉ set hiện tại
         </label>
+        <label className="check small">
+          <input type="checkbox" checked={showAuto} onChange={(e) => setShowAuto(e.target.checked)} /> Hiện đội hình tự tính
+        </label>
       </div>
+      <MetaPanel />
       {visible.length === 0 ? (
         <Empty>
           <p>Chưa có đội hình nào.</p>
           <p className="small muted">
-            Tạo đội hình bạn hay chơi hoặc chép từ nguồn meta bạn tin, xếp hạng S/A/B/C, gắn đồ, lõi và ghi chú. Ghim một đội hình để xem nhanh trong cửa sổ mini khi đang chơi.
+            Bấm "Cập nhật meta" ở trên để app tự tính đội hình mạnh từ trận của người chơi top, hoặc tự tạo đội hình mày hay chơi. Ghim một đội hình để xem nhanh trong cửa sổ mini khi đang chơi.
           </p>
         </Empty>
       ) : (
         TIERS.map((t) => {
-          const list = visible.filter((c) => c.tier === t).sort((a, b) => b.updatedAt - a.updatedAt);
+          const list = visible
+            .filter((c) => c.tier === t)
+            .sort((a, b) => (a.stats && b.stats ? a.stats.avgPlace - b.stats.avgPlace : a.stats ? 1 : b.stats ? -1 : b.updatedAt - a.updatedAt));
           if (!list.length) return null;
           return (
             <section key={t} className="tier-section">
@@ -133,6 +143,7 @@ export function Comps() {
                   <article key={c.id} className={`card comp-card ${pinned === c.id ? 'pinned' : ''}`}>
                     <header>
                       <h3>{c.name}</h3>
+                      {c.auto && <span className="pill auto">Tự tính</span>}
                       {c.style && <span className="pill">{c.style}</span>}
                       <div className="spacer" />
                       <button
@@ -145,8 +156,8 @@ export function Comps() {
                       >
                         {pinned === c.id ? 'Đang ghim' : 'Ghim lên mini'}
                       </button>
-                      <button className="small" onClick={() => setEditing(c)}>
-                        Sửa
+                      <button className="small" onClick={() => setEditing(c)} title={c.auto ? 'Lưu thành bản riêng để sửa' : undefined}>
+                        {c.auto ? 'Sửa thành bản riêng' : 'Sửa'}
                       </button>
                       <button className="small" onClick={() => setComps((l) => [{ ...c, id: newId(), name: `${c.name} (bản sao)`, updatedAt: Date.now() }, ...l])}>
                         Nhân bản

@@ -55,6 +55,8 @@ export interface SetInfo {
 }
 
 export interface GameData {
+  source: 'ddragon' | 'cdragon';
+  version: string;
   locale: Locale;
   channel: Channel;
   set: SetInfo;
@@ -86,5 +88,16 @@ export interface Comp {
   augments: string[];
   early: string;
   guide: string;
+  updatedAt: number;
+  /** đội hình do app tự tính từ trận đấu Riot */
+  auto?: boolean;
+  stats?: { games: number; avgPlace: number; top4: number; win: number };
+}
+
+/** Dữ liệu suy ra từ trận đấu (bù cho phần Data Dragon thiếu). */
+export interface Inferred {
+  setNumber: number;
+  champTraits: Record<string, string[]>;
+  traitBreakpoints: Record<string, { min: number; style: number }[]>;
   updatedAt: number;
 }

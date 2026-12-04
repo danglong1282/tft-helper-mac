@@ -8,7 +8,9 @@ App tra cứu Đấu Trường Chân Lý / Teamfight Tactics chạy riêng trên
 - **Tướng, Tộc/Hệ, Trang bị, Lõi nâng cấp**: tra cứu theo set, có tìm kiếm và lọc.
 - **Bảng ghép đồ** và công cụ "bấm 2 mảnh xem ra món gì".
 - **Cửa sổ mini** luôn nổi: xem đội hình đang ghim và ghép đồ khi đang chơi. TFT cần để chế độ cửa sổ hoặc không viền.
-- Dữ liệu lấy từ [Community Dragon](https://communitydragon.org) (tiếng Việt hoặc tiếng Anh), tự tải lại mỗi 6 tiếng.
+- **Đội hình meta tự tính**: nhập Riot API key trong Cài đặt, bấm "Cập nhật meta" để app lấy trận của người chơi top server, gom thành đội hình kèm hạng trung bình, tỉ lệ top 4, đồ và lõi hay dùng.
+- **Mở TFT Academy** (hoặc trang khác) trong cửa sổ riêng luôn nổi.
+- Dữ liệu lấy từ Riot Data Dragon (luôn có set đang chạy), bổ sung công thức đồ và mô tả từ [Community Dragon](https://communitydragon.org). Tự tải lại mỗi 6 tiếng.
 
 App không đọc bộ nhớ game, không can thiệp hay tự động thao tác trong game.
 

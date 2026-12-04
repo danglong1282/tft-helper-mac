@@ -1,6 +1,6 @@
 [package]
 name = "tft-helper"
-version = "0.1.0"
+version = "0.2.0"
 description = "TFT helper for macOS"
 authors = []
 license = ""

@@ -7,7 +7,7 @@ import { Items } from './pages/Items';
 import { Augments } from './pages/Augments';
 import { Settings } from './pages/Settings';
 import { Mini } from './Mini';
-import { openMiniWindow } from './platform';
+import { openMiniWindow, openWebWindow, WEB_LINKS } from './platform';
 
 const PAGES = [
   ['comps', 'Đội hình', '⚔'],
@@ -76,6 +76,14 @@ function Shell({
           </button>
         ))}
         <div className="spacer" />
+        <div className="side-links">
+          <div className="small muted">Mở web (cửa sổ luôn nổi)</div>
+          {WEB_LINKS.map((l) => (
+            <button key={l.url} className="link small" onClick={() => openWebWindow(l.url, l.label)}>
+              ↗ {l.label}
+            </button>
+          ))}
+        </div>
         <button className="primary" onClick={() => openMiniWindow()}>
           Mở cửa sổ mini
         </button>

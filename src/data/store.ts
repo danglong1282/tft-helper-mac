@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import type { Channel, Comp, GameData, Locale } from '../types';
+import type { Channel, Comp, GameData, Inferred, Locale } from '../types';
 import { normalize } from './normalize';
+import { buildFromDDragon, DD, ddUrls } from './ddragon';
 import { fetchJson } from '../platform';
 
 /* ---------- localStorage an toàn ---------- */
@@ -73,7 +74,7 @@ export const DEFAULT_SETTINGS: Settings = { locale: 'vi_vn', channel: 'latest', 
 export const useSettings = () => useLS<Settings>('settings', DEFAULT_SETTINGS);
 
 /* ---------- Dữ liệu game ---------- */
-const DATA_KEY = 'gamedata-v1';
+export const DATA_KEY = 'gamedata-v2';
 const MAX_AGE = 6 * 60 * 60 * 1000; // 6 tiếng thì tải lại
 
 export function cdragonUrl(s: Settings) {
@@ -81,7 +82,36 @@ export function cdragonUrl(s: Settings) {
 }
 
 function cacheMatches(d: GameData | null, s: Settings): d is GameData {
-  return !!d && d.locale === s.locale && d.channel === s.channel && (s.mutator == null || d.set.mutator === s.mutator);
+  return !!d && !!d.source && d.locale === s.locale;
+}
+
+export const INFERRED_KEY = 'inferred-v1';
+
+/** Tải dữ liệu: Data Dragon (chính) + Community Dragon (bổ sung). */
+export async function fetchGameData(s: Settings): Promise<GameData> {
+  const inferred = readLS<Inferred | null>(INFERRED_KEY, null);
+  const cdPromise = fetchJson(cdragonUrl(s)).catch((e) => {
+    console.warn('Không tải được Community Dragon, bỏ qua phần bổ sung', e);
+    return null;
+  });
+  try {
+    const versions = (await fetchJson(`${DD}/api/versions.json`)) as string[];
+    const version = versions[0];
+    const u = ddUrls(version, s.locale);
+    const [champions, traits, items, augments] = await Promise.all([
+      fetchJson(u.champions),
+      fetchJson(u.traits),
+      fetchJson(u.items),
+      fetchJson(u.augments),
+    ]);
+    const cd = await cdPromise;
+    return buildFromDDragon({ version, champions, traits, items, augments }, cd, inferred, s.locale);
+  } catch (e) {
+    console.warn('Data Dragon lỗi, dùng Community Dragon', e);
+    const cd = await cdPromise;
+    if (!cd) throw e;
+    return normalize(cd, { locale: s.locale, channel: s.channel, mutator: s.mutator ?? undefined });
+  }
 }
 
 export function useGameData() {
@@ -103,8 +133,7 @@ export function useGameData() {
     setLoading(true);
     setError(null);
     try {
-      const raw = await fetchJson(cdragonUrl(s));
-      const d = normalize(raw, { locale: s.locale, channel: s.channel, mutator: s.mutator ?? undefined });
+      const d = await fetchGameData(s);
       writeLS(DATA_KEY, d);
       setData(d);
     } catch (e) {
@@ -116,15 +145,22 @@ export function useGameData() {
 
   useEffect(() => {
     load(false);
-  }, [load, settings.locale, settings.channel, settings.mutator]);
+  }, [load, settings.locale]);
 
   // cửa sổ khác tải xong thì cập nhật theo
   useEffect(() => {
     const on = (e: StorageEvent) => {
       if (e.key === DATA_KEY) setData(readLS<GameData | null>(DATA_KEY, null));
     };
+    const onLocal = (e: Event) => {
+      if ((e as CustomEvent).detail === DATA_KEY) setData(readLS<GameData | null>(DATA_KEY, null));
+    };
     window.addEventListener('storage', on);
-    return () => window.removeEventListener('storage', on);
+    window.addEventListener('ls-change', onLocal);
+    return () => {
+      window.removeEventListener('storage', on);
+      window.removeEventListener('ls-change', onLocal);
+    };
   }, []);
 
   return { data, loading, error, reload: () => load(true) };
