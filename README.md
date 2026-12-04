@@ -15,7 +15,7 @@ App không đọc bộ nhớ game, không can thiệp hay tự động thao tác
 ## Cài đặt
 
 Tải file `.dmg` ở mục Releases (hoặc Artifacts của lượt chạy GitHub Actions), kéo app vào Applications.
-App chưa được Apple ký, nên lần đầu mở: chuột phải vào app > **Open**. Nếu macOS báo app "bị hỏng", chạy:
+App chưa được Apple ký, nên lần đầu mở macOS sẽ chặn. Bấm Xong, vào **Cài đặt hệ thống > Quyền riêng tư & Bảo mật**, kéo xuống bấm **Vẫn mở** ở dòng nói về TFT Helper. Hoặc chạy trong Terminal:
 
 ```sh
 xattr -cr "/Applications/TFT Helper.app"
